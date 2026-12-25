@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mawar Maaf</title>
+<meta name="claude:search" content="Animasi mawar 3D yang tersusun dari ribuan kata maaf dalam berbagai bahasa, dengan panel ketikan kode di bawahnya. Cubit untuk memperbesar, Muat ulang halaman untuk melihat mekarnya lagi.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:#000;color:#eee;display:flex;flex-direction:column;font-family:system-ui,sans-serif;overflow:hidden;max-width:520px;margin:auto}
+canvas{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+h1{font-size:16px;text-align:center;margin:8px 12px}
+#ed{background:#111017;font:11px/17px ui-monospace,monospace;height:216px;flex:none;overflow:hidden;color:#888}
+#code i{display:inline-block;width:24px;color:#555}
+#st{padding:3px 12px;font-size:9px;border-top:1px solid #2a2833;color:#6c8}
+h1 small{display:block;font-size:14px}
+#tab{padding:4px 12px;border-bottom:1px solid #2a2833;color:#e88aa6}
+#code{padding:4px 12px;height:142px;display:flex;flex-direction:column;justify-content:flex-end;white-space:nowrap;overflow:hidden}
+#code b{font-weight:400;color:#9ccf9a}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const L=[["Indonesia","Maafin aku ya"],["Jawa","Nyuwun pangapunten"],["Sunda","Hapunten abdi"],["Inggris","I’m so sorry"],["Melayu","Maafkan saya"],["Jepang","ごめんなさい"],["Korea","미안해"],["Mandarin","对不起"],["Arab","أنا آسف"],["Spanyol","Lo siento"],["Prancis","Pardonne-moi"],["Jerman","Es tut mir leid"],["Italia","Mi dispiace"],["Portugis","Me desculpe"],["Belanda","Het spijt me"],["Rusia","Прости меня"],["Turki","Özür dilerim"],["Hindi","मुझे माफ़ करो"],["Thailand","ขอโทษ"],["Vietnam","Xin lỗi"],["Filipina","Patawad"],["Polandia","Przepraszam"],["Swedia","Förlåt mig"],["Yunani","Συγγνώμη"],["Ibrani","סליחה"],["Swahili","Samahani"],["Denmark","Undskyld"],["Finlandia","Anteeksi"],["Ceko","Promiň"],["Ukraina","Вибач"],["Hawaii","E kala mai"]];
+const c=document.getElementById('c'),x=c.getContext('2d'),code=document.getElementById('code');
+const R=Math.random,TAU=Math.PI*2;
+const colors=['#f6c3cf','#e8899f','#c8506e','#f9dbe2','#6fb58a','#3f8660'];
+const sprites=colors.map(col=>L.map(l=>{const s=document.createElement('canvas'),g=s.getContext('2d');s.width=160;s.height=28;g.font='600 19px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(l[1],80,14,156);return s}));
+const N=8,petals=[],words=[],mix=(a,b,m)=>a+(b-a)*m;
+// jumlah, panjang, lebar, sudut mekar pangkal, ujung
+[[4,.7,.42,.3,-.5],[5,.82,.55,.5,-.35],[6,.95,.62,.75,-.15],[6,1.05,.7,1,.1],[7,1.14,.74,1.25,.4],[7,1.22,.78,1.5,.75],[6,1.25,.8,1.75,1.1]].forEach(([n,len,wid,a0,a1],k)=>{
+  for(let j=0;j<n;j++){const i=petals.length;petals.push({a:j/n*TAU+k*.9+R()*.2,len:len*(.92+R()*.14),wid,a0:a0+R()*.15,a1:a1+R()*.2,k});
+    for(let r=0;r<10;r++)for(let q=0;q<14;q++)words.push({i,u:(r/9)*2-1+(R()-.5)*.08,v:(q+R()*.7)/14.4,w:(R()*L.length)|0})}});
+function shape(p,b){const g=[];
+  for(let iu=0;iu<=N;iu++){const u=iu/N*2-1,col=[];let r=.07,y=0,prev=0;
+    for(let iv=0;iv<=N;iv++){const v=iv/N*(1-.3*u*u*u*u-.08*u*u-.025*Math.abs(Math.sin(u*6))),
+        th=mix(mix(.95,-.6,v),mix(p.a0,p.a1,Math.sin(v*1.57))+(p.k>2?Math.pow(v,4)*.5:0),b),
+        ds=(v-prev)*p.len*mix(.75,1,b);prev=v;r=Math.max(.04,r+Math.sin(th)*ds);y+=Math.cos(th)*ds;
+      const w=p.wid*Math.pow(Math.sin(.15+v*2.15),.5),h=Math.min(1.25,w/(r+.12)),a=p.a+u*h,rr=r*(1+u*u*.08+.025*Math.sin(u*9)*v);
+      col.push([Math.cos(a)*rr,y+u*u*v*.07-.55,Math.sin(a)*rr])}g.push(col)}
+  return g}
+let t0,lines=-1,Z0=1,ox=0,oy=0,last=0;
+const pt=new Map();
+let shown=[],pick=null,down=null;
+function tap(e){if(!down||Math.hypot(e.offsetX-down[0],e.offsetY-down[1])>8)return;let best=null,bd=26;for(const o of shown){if(o.q)continue;const k=Math.hypot(o.x-e.offsetX,o.y-e.offsetY);if(k<bd+4){best=o;bd=Math.min(bd,k)}}if(best)pick={w:best.w,at:performance.now()}}
+function zoom(k,mx,my){const n=Math.max(1,Math.min(20,Z0*k));k=n/Z0;const hx=mx-c.clientWidth/2,hy=my-c.clientHeight/2;ox=hx-(hx-ox)*k;oy=hy-(hy-oy)*k;Z0=n;if(n==1)ox=oy=0}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);down=pt.size?null:[e.offsetX,e.offsetY];pt.set(e.pointerId,[e.offsetX,e.offsetY]);};
+c.onpointermove=e=>{const a=pt.get(e.pointerId);if(!a)return;const b=[e.offsetX,e.offsetY],o=[...pt].find(p=>p[0]!=e.pointerId);if(o){const q=o[1];zoom(Math.hypot(b[0]-q[0],b[1]-q[1])/(Math.hypot(a[0]-q[0],a[1]-q[1])||1),(b[0]+q[0])/2,(b[1]+q[1])/2);ox+=(b[0]-a[0])/2;oy+=(b[1]-a[1])/2}else if(Z0>1){ox+=b[0]-a[0];oy+=b[1]-a[1]}pt.set(e.pointerId,b)};
+c.onpointerup=e=>{tap(e);pt.delete(e.pointerId)};c.onpointercancel=e=>pt.delete(e.pointerId);
+c.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)},{passive:false});
+const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+const base=[[150,25,62],[190,55,92],[205,95,125],[225,140,160]];
+function frame(now){
+  t0??=now;const t=(now-t0)/1000,d=Math.min(devicePixelRatio||1,2),W=c.clientWidth,H=c.clientHeight;
+  if(c.width!=W*d||c.height!=H*d){c.width=W*d;c.height=H*d}
+  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+  const out=ease((t-13)/3)*(1-ease((t-20)/3)),bl=ease((t-4.5)/6),S=Math.min(W*.34,H*.26)*(1-.45*out),cy=H*(.45-.14*out),ay=t*.22,ca=Math.cos(ay),sa=Math.sin(ay),tl=.12+.62*bl-.45*out,ct=Math.cos(tl),st=Math.sin(tl),fade=ease(t/2);
+  const pr=([X,Y,Z])=>{const rx=X*ca-Z*sa,rz=X*sa+Z*ca,z=Y*st+rz*ct,f=6/(6-z),sx=W/2+rx*S*f,sy=cy-(Y*ct-rz*st)*S*f;
+    return [W/2+(sx-W/2)*Z0+ox,H/2+(sy-H/2)*Z0+oy,z,f]};
+  const G=petals.map(p=>shape(p,ease((t-4.5-(6-p.k)*.45)/4.5)).map(col=>col.map(pr))),items=[];
+  G.forEach((g,i)=>{const c0=base[Math.min(3,petals[i].k>>1)];
+    for(let u=0;u<N;u++)for(let v=0;v<N;v++){const q=[g[u][v],g[u+1][v],g[u+1][v+1],g[u][v+1]],z=(q[0][2]+q[2][2])/2;
+      const area=(q[2][0]-q[0][0])*(q[3][1]-q[1][1])-(q[2][1]-q[0][1])*(q[3][0]-q[1][0]);
+      const lum=(.35+.75*v/N)*(area>0?1:.7)*(1+z*.12);
+      items.push({z,q,rim:v==N-1,col:`rgb(${c0.map(n=>Math.min(255,n*lum)|0)})`})}});
+  for(const w of words){const g=G[w.i],fu=(w.u+1)/2*N,fv=w.v*N,u=Math.max(0,Math.min(N-1,fu|0)),v=Math.min(N-1,fv|0),a=Math.max(0,Math.min(1,fu-u)),b=fv-v;
+    const A=g[u][v],B=g[u+1][v],C=g[u][v+1],D=g[u+1][v+1],at=n=>mix(mix(A[n],B[n],a),mix(C[n],D[n],a),b);
+    items.push({z:at(2)+.02,x:at(0),y:at(1),f:at(3),g:Math.atan2(mix(C[1]-A[1],D[1]-B[1],a),mix(C[0]-A[0],D[0]-B[0],a)),w:w.w,c:w.v>.8?3:w.v>.45?0:w.v>.2?1:2})}
+  // tangkai
+  for(let i=0;i<150;i++){const v=i/150,P0=pr([Math.sin(v*2)*.09+Math.sin(i*7)*.035,-.55-v*2,Math.cos(i*7)*.035]);
+    items.push({z:P0[2],x:P0[0],y:P0[1],f:P0[3],g:1.57,w:i%L.length,c:i%3?5:4})}
+  // daun
+  [[-1.35,.4],[-1.75,3.4]].forEach(([y,an],k)=>{const q=(v,u)=>{const w=u*Math.sin(v*Math.PI)*.24,rr=v*.85;return pr([Math.cos(an)*rr-Math.sin(an)*w,y+v*.35-v*v*.3,Math.sin(an)*rr+Math.cos(an)*w])};
+    for(let i=0;i<8;i++){const v=i/8,Q=[q(v,-1),q(v+.125,-1),q(v+.125,1),q(v,1)];items.push({z:Q[0][2],q:Q,col:'#1f5236'});
+      for(let j=-2;j<3;j++){const A=q(v,j/2.6),B=q(v+.1,j/2.2);items.push({z:A[2]+.02,x:A[0],y:A[1],f:A[3],g:Math.atan2(B[1]-A[1],B[0]-A[0]),w:(i*5+j+12+k)%L.length,c:4})}}});
+  items.sort((a,b)=>a.z-b.z);shown=items;
+  for(const o of items){
+    if(o.q){x.setTransform(d,0,0,d,0,0);x.globalAlpha=.8*fade;x.fillStyle=o.col;x.beginPath();o.q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill();if(o.rim){x.strokeStyle='rgba(255,200,215,.55)';x.lineWidth=1;x.beginPath();x.moveTo(o.q[3][0],o.q[3][1]);x.lineTo(o.q[2][0],o.q[2][1]);x.stroke()}continue}
+    const s=S*o.f*Z0*.0017,m=90*s;if(o.x<-m||o.x>W+m||o.y<-m||o.y>H+m)continue;
+    const co=Math.cos(o.g)*s*d,si=Math.sin(o.g)*s*d;x.globalAlpha=fade*Math.max(.35,Math.min(.95,.7+o.z*.25));
+    x.setTransform(co,si,-si,co,o.x*d,o.y*d);
+    if(s*d>1.1){x.font='600 19px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=colors[o.c];x.fillText(L[o.w][1],0,0,156)}else x.drawImage(sprites[o.c][o.w],-80,-14)}
+  if(out>0){const gy=pr([0,-2.55,0])[1]*d;x.setTransform(1,0,0,-1,0,2*gy);x.globalAlpha=.25*out;x.drawImage(c,0,0)}
+  x.setTransform(d,0,0,d,0,0);
+  const fly=1-ease((t-4)/4);
+  if(fly>0)for(let i=0;i<200;i++){const h=n=>(Math.sin(i*n)*43758.5453%1+1)%1,side=h(12.9)<.5?-1:1,go=ease(t/(2+h(4.1)*4)),X=W/2+side*(W*(.08+h(78.2)*.55)+(1-go)*W),Y=cy+(h(39.3)-.5)*H*.5*(1.4-go);
+    x.globalAlpha=fly*ease(t)*(.3+h(7.7)*.5);const k=.15+h(3.3)*.22;x.setTransform(d*k*2,0,0,d*k,X*d,Y*d);x.drawImage(sprites[i%3][i%L.length],-80,-14)}
+  x.setTransform(d,0,0,d,0,0);x.globalAlpha=ease((t-11)/2);x.fillStyle='#ffd3de';x.textAlign='center';x.textBaseline='alphabetic';x.font='italic 600 24px Georgia,serif';
+  x.fillText('Maafin aku ya',W/2,H-24);x.globalAlpha=1;
+  if(pick&&now-pick.at<3500){const l=L[pick.w];x.globalAlpha=1;x.fillStyle='rgba(40,18,28,.92)';x.fillRect(16,16,W-32,66);x.fillStyle='#fff';x.textAlign='center';x.font='600 22px Georgia,serif';x.fillText(l[1],W/2,46,W-48);x.fillStyle='#f4a0b8';x.font='14px system-ui,sans-serif';x.fillText('Bahasa '+l[0],W/2,70)}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
