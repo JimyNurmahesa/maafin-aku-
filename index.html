@@ -88,7 +88,7 @@ function frame(now){
   if(fly>0)for(let i=0;i<200;i++){const h=n=>(Math.sin(i*n)*43758.5453%1+1)%1,side=h(12.9)<.5?-1:1,go=ease(t/(2+h(4.1)*4)),X=W/2+side*(W*(.08+h(78.2)*.55)+(1-go)*W),Y=cy+(h(39.3)-.5)*H*.5*(1.4-go);
     x.globalAlpha=fly*ease(t)*(.3+h(7.7)*.5);const k=.15+h(3.3)*.22;x.setTransform(d*k*2,0,0,d*k,X*d,Y*d);x.drawImage(sprites[i%3][i%L.length],-80,-14)}
   x.setTransform(d,0,0,d,0,0);x.globalAlpha=ease((t-11)/2);x.fillStyle='#ffd3de';x.textAlign='center';x.textBaseline='alphabetic';x.font='italic 600 24px Georgia,serif';
-  x.fillText('Maafin aku ya',W/2,H-24);x.globalAlpha=1;
+  x.fillText('Maafin aku Alipp 🥹',W/2,H-24);x.globalAlpha=1;
   if(pick&&now-pick.at<3500){const l=L[pick.w];x.globalAlpha=1;x.fillStyle='rgba(40,18,28,.92)';x.fillRect(16,16,W-32,66);x.fillStyle='#fff';x.textAlign='center';x.font='600 22px Georgia,serif';x.fillText(l[1],W/2,46,W-48);x.fillStyle='#f4a0b8';x.font='14px system-ui,sans-serif';x.fillText('Bahasa '+l[0],W/2,70)}
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
